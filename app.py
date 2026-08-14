@@ -40,6 +40,7 @@ from versions import Firmware, fetch_device_firmwares, format_release_date, lowe
 
 APP_NAME = "AisBackupEditor"
 APP_TITLE = "爱思备份编辑器"
+APP_VERSION = "1.0"
 WIN_SIZE = "1220x820"
 
 
@@ -47,7 +48,7 @@ class App(ctk.CTk):
     def __init__(self) -> None:
         init_theme()
         super().__init__()
-        self.title(f"{APP_NAME}  ·  {APP_TITLE}")
+        self.title(f"{APP_NAME} {APP_VERSION}  ·  {APP_TITLE}")
         self.minsize(1000, 680)
         self.configure(fg_color=BG)
         self.backup: BackupInfo | None = None
@@ -93,7 +94,7 @@ class App(ctk.CTk):
         mark.pack(side="left")
         titles = ctk.CTkFrame(inner, fg_color="transparent")
         titles.pack(side="left", padx=12)
-        ctk.CTkLabel(titles, text=APP_NAME, text_color=TEXT, font=(FONT, 20, "bold"), anchor="w").pack(fill="x")
+        ctk.CTkLabel(titles, text=f"{APP_NAME}  {APP_VERSION}", text_color=TEXT, font=(FONT, 20, "bold"), anchor="w").pack(fill="x")
         ctk.CTkLabel(titles, text=APP_TITLE, text_color=HEADER_SUB, font=(FONT, 12), anchor="w").pack(fill="x")
 
     def _build_top(self) -> None:

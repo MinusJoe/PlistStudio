@@ -8,6 +8,12 @@ Windows 桌面工具：改写 **爱思助手 / iTunes** 全备份里的版本元
 
 > **先复制一份备份再改。** 「验证」不会覆盖原文件，「保存」才会。跨大版本（例如 18 降到 16）即使版本号改对了，数据格式也可能对不上。
 
+## 下载
+
+**[AisBackupEditor 1.0 Windows 版](https://github.com/trilogys/AisBackupEditor/releases/download/v1.0/AisBackupEditor-1.0.exe)** — 双击运行，不用装 Python。
+
+全部版本：[Releases](https://github.com/trilogys/AisBackupEditor/releases)
+
 ---
 
 ## 会改哪些字段
@@ -55,8 +61,7 @@ Windows 桌面工具：改写 **爱思助手 / iTunes** 全备份里的版本元
 
 ### 现成 exe
 
-1. 用 `.\build.ps1` 打包，或使用已经打好的 `dist\AisBackupEditor.exe`。
-2. 双击即可，目标电脑不用装 Python。
+到 [Releases](https://github.com/trilogys/AisBackupEditor/releases) 下载 **[AisBackupEditor-1.0.exe](https://github.com/trilogys/AisBackupEditor/releases/download/v1.0/AisBackupEditor-1.0.exe)**，双击即可，不用装 Python。
 
 ### 从源码运行
 

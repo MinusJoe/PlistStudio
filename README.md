@@ -8,6 +8,12 @@ Windows desktop tool that edits **iOS / i4Tools (爱思助手)** full-backup met
 
 > **Copy the backup folder first.** Verify never overwrites the originals; Save does. Large version gaps (for example iOS 18 → 16) can still fail because app data formats changed.
 
+## Download
+
+**[AisBackupEditor 1.0 for Windows](https://github.com/trilogys/AisBackupEditor/releases/download/v1.0/AisBackupEditor-1.0.exe)** — double-click, no Python required.
+
+All versions: [Releases](https://github.com/trilogys/AisBackupEditor/releases)
+
 ---
 
 ## What it changes
@@ -55,8 +61,7 @@ The tool skips walking `Applications`, `BackupKeyBag`, `iTunes Files`, and simil
 
 ### Prebuilt exe
 
-1. Build with `.\build.ps1`, or use a packaged `dist\AisBackupEditor.exe`.
-2. Double-click the exe. No Python install is required on the target PC.
+Download **[AisBackupEditor-1.0.exe](https://github.com/trilogys/AisBackupEditor/releases/download/v1.0/AisBackupEditor-1.0.exe)** from [Releases](https://github.com/trilogys/AisBackupEditor/releases) and double-click. No Python install is required.
 
 ### From source
 
