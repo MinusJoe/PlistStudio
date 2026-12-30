@@ -3,10 +3,11 @@ __pycache__/
 *.egg-info/
 .venv/
 venv/
-dist/
 build/
+dist/
 *.spec
+*.exe
+.pytest_cache/
 .idea/
 .vscode/
-*.bak
-*.plist.bak-*
+options.ini

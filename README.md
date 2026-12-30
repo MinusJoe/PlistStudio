@@ -1,217 +1,95 @@
-# AisBackupEditor
+# Plist Studio 1.1.0
 
-[English](README.md) | [中文](README.zh-CN.md)
+Plist Studio 是一款 Windows 桌面属性列表编辑器。左侧显示同目录文件和文档结构，右侧以多标签页编辑 XML。支持二进制 plist、语法高亮、代码折叠、正则替换和深色模式。编辑和校验均在本地进行。
 
-Windows desktop tool that edits **iOS / i4Tools (爱思助手)** full-backup metadata so a higher-iOS backup can be restored onto a device running a lower iOS.
+## Windows x64 免安装版
 
-爱思助手 and iTunes often reject a backup when its recorded iOS version is newer than the phone. This app only spoofs the version fields in `Info.plist` and `Manifest.plist`. It does **not** rewrite the backup payload.
+双击 `PlistStudio.exe` 即可运行，无需安装 Python。预编译版本请查看仓库的 **Releases** 页面。也可按下方说明从源码构建。
 
-> **Copy the backup folder first.** Verify never overwrites the originals; Save does. Large version gaps (for example iOS 18 → 16) can still fail because app data formats changed.
+v1.1.0 的 Windows x64 构建文件大小为 38,935,993 字节。使用 PowerShell 命令 `Get-FileHash .\PlistStudio.exe -Algorithm SHA256` 可核对文件。
 
----
+~~~text
+27C0F3C855EB8A63CB813B022B89B3D1958C9FDCFC6A5AA139BCEEC7433D0DDE
+~~~
 
-## What it changes
+![Plist Studio 的同目录文件列表、文档结构和 XML 编辑区](docs/Light.png)
 
-| File | Fields written | Notes |
-| --- | --- | --- |
-| `Info.plist` | `Product Version` / `ProductVersion`, `Build Version` / `BuildVersion` | Device-facing version shown by restore tools |
-| `Manifest.plist` | Same keys at the root **if they already exist** | Root `Version` is the **backup-format** version and is left alone |
-| `Manifest.plist` → `Lockdown` | `ProductVersion`, `BuildVersion` | This is the field 爱思 / iTunes usually checks |
+[查看深色模式与快速筛选](docs/Dark.png)
 
-The tool skips walking `Applications`, `BackupKeyBag`, `iTunes Files`, and similar blobs. XML vs binary plist format is preserved.
+## 快速打开同目录文件
 
-## What it does not do
+- 打开一个 plist，左上方自动列出同一目录中的 .plist、.bplist 文件，忽略扩展名大小写，不扫描子目录。也可以点工具栏的「文件夹」或把文件夹直接拖进窗口。
+- 单击文件即可打开。已打开的文件会切换到原标签，未保存的修改会保留，列表中用铅笔图标标识。
+- 按 Ctrl+P，输入文件名的一部分，用上下键选择并按 Enter 打开。按 Esc 清空筛选并回到代码区。
+- 按住 Ctrl 或 Shift 多选，按 Enter 或点「打开选中」。也可以点「全部打开」或筛选后的「打开匹配项」。
+- 目录有变化时列表会自动刷新，也可以按 F5。点击左侧目录名可切换目录。「文件 → 最近的文件夹」可回到最近使用的 10 个目录或清空目录记录。
+- 下次启动会恢复上次显示的目录，只列文件名，不自动打开文档。点击列表右上方的 × 可隐藏列表，按 Ctrl+P 可再次调出。文件列表与文档结构之间的分隔线可以拖动。
 
-- It does not downgrade iOS on the phone.
-- It does not decrypt, re-encrypt, or modify backup file contents.
-- It does not change `Status.plist` or the backup-format `Version`.
-- It cannot guarantee a successful restore across a large iOS gap.
+## 快速使用
 
----
+1. 选择「文件 → 打开」，也可以把一个或多个文件拖进窗口。想先熟悉界面，可点「帮助 → 打开示例文档」。
+2. 在右侧编辑 XML，或在左侧单击项目定位源码。双击项目可编辑键名、类型或内容。选中字典或数组后点「添加」，可新增子项。双击数组项中的容器可展开或折叠它。
+3. 状态栏显示校验结果。按 F7 跳到首个错误，修复后再保存。更改可用 Ctrl+Z 撤销。
+4. Ctrl+S 按原格式保存。如需转换，在「Plist」菜单选「另存为 XML」或「另存为二进制」，确认文件名和保存类型。
 
-## Features
+## 常用操作
 
-- Open an 爱思 / iTunes full-backup folder and read device name, Product Type, iOS version, and Build
-- Preview `Info.plist` and `Manifest.plist` as readable XML (binary plists are converted for display only)
-- Jump to the exact version / Build lines — no manual search
-- Query [ipsw.me](https://ipsw.me) for lower iOS versions and matching Build numbers for that Product Type
-- Click a row in the lower-version list to fill the target fields
-- **Verify first, Save second**: originals stay untouched until you confirm
-- Timestamped copies `*.bak-YYYYMMDD-HHMMSS` before any write
-- On Save failure, restore from those `.bak` files
-- Windows GUI (`customtkinter`); can be packed as a double-clickable exe
-
----
-
-## Requirements
-
-- Windows 10 / 11
-- For source: Python 3.10+
-- Network access only when you click **查询** (ipsw.me firmware list)
-
----
-
-## Run
-
-### Prebuilt exe
-
-1. Build with `.\build.ps1`, or use a packaged `dist\AisBackupEditor.exe`.
-2. Double-click the exe. No Python install is required on the target PC.
-
-### From source
-
-```powershell
-python -m pip install -r requirements.txt
-python app.py
-```
-
----
-
-## Usage
-
-Typical 爱思 backup path:
-
-- `%AppData%\i4Tools\Backup`
-- `%USERPROFILE%\Documents\AisiHelper\Backup`
-- `%USERPROFILE%\Documents\爱思助手备份`
-
-The folder you select must **directly** contain `Info.plist` and/or `Manifest.plist`. If you pick a parent folder that has exactly one backup inside, the app will enter that child folder.
-
-1. **打开备份** — Browse to the full-backup directory, then click **读取**.
-2. Check **备份信息**: device name, Product Type (for example `iPhone14,2`), current iOS, Build.
-3. **低版本列表** — Click **查询**. The list shows versions **lower than** the backup’s current iOS, with Build and release date.
-4. Click one row. Target **版本号** and **Build** fill in; the preview shows `current → will become`.
-5. **预览定位** — Use the location list or **上一处** / **下一处** to jump to each field.
-6. Click **验证**. The app copies originals to `*.bak-…`, writes `*.tmp-verify`, and checks the result. Originals are still unchanged.
-7. Only after the badge says verified, click **保存**. That replaces the real plists. Changing the target version invalidates the last verify.
-8. In 爱思助手, refresh the backup list, then run a **full restore**.
-
----
-
-## Operation tips
-
-### Choosing the folder
-
-- Select the backup **itself**, not `Backup` if that folder only contains dated subfolders — unless there is only one child backup.
-- A correct folder looks like this:
-
-  ```
-  YourBackup/
-    Info.plist
-    Manifest.plist
-    Status.plist
-    Manifest.db
-    ...
-  ```
-
-- iTunes / Finder backups under `%AppData%\Apple Computer\MobileSync\Backup` use hashed folder names. You can still open one if it contains those plists.
-
-### Choosing a target version
-
-- Prefer a version **close** to the phone’s current iOS. 18.6 → 18.5 is much safer than 18 → 16.
-- Always take both **version and Build** from the same ipsw.me row. A mismatched Build is a common reason 爱思 still rejects the backup.
-- The “仍可验证 / still signed” mark on a firmware only means Apple is still signing that IPSW. It does **not** mean the backup will restore.
-- If **查询** fails, check the network / proxy, or type version and Build by hand from [ipsw.me](https://ipsw.me).
-
-### Verify vs Save
-
-- **验证** is mandatory. **保存** stays disabled until verify passes.
-- After verify you should still see the **original** iOS in 备份信息. That is expected.
-- Editing 版本号 or Build after a successful verify clears the pending result. Verify again.
-- Leave the `*.bak-*` files until the restore succeeds. To undo a save, copy the bak over the plist (remove the `.bak-timestamp` suffix).
-- `*.tmp-verify` files are temporary. They disappear after a successful save, or after a failed verify.
-
-### Preview
-
-- `Manifest.plist` is often binary. Notepad cannot open it. The preview is XML for reading only; Save writes the original format back.
-- The location list only tracks Product / Build version keys. App versions under `Applications` are ignored on purpose.
-
-### Restore in 爱思
-
-- Use **全备份 / 全恢复**, not a photo-only or app-only restore, if you edited a full backup.
-- Refresh the backup list after Save. 爱思 caches the old version until refresh.
-- Encrypted backups: the version fields can still be patched, but a large version gap is more likely to fail.
-- If restore still says the backup is too new, confirm `Lockdown.ProductVersion` in the preview jumped to the target, then verify + save again.
-
-### Safety
-
-- Work on a **copy** of the backup folder when the data matters.
-- Close 爱思助手 while saving, so it does not lock the plists.
-- Do not run two copies of this app against the same folder.
-- This is unofficial software and is not affiliated with 爱思助手, Apple, or ipsw.me.
-
----
-
-## Safety model
-
-```
-读取  →  查询 / 选择目标  →  验证（.bak + 临时文件）  →  保存（替换原文件）
-```
-
-| Step | Originals | Extra files |
-| --- | --- | --- |
-| 读取 | unchanged | none |
-| 验证 | unchanged | `Info.plist.bak-…`, `Manifest.plist.bak-…`, `*.tmp-verify` |
-| 保存 success | replaced | `.bak` kept; temps removed |
-| 保存 failure | restored from `.bak` | see the log |
-
----
-
-## Limitations
-
-- Metadata spoof only. Database schemas, keybags, and app containers are not migrated.
-- Crossing major iOS versions often fails even when the version string looks correct.
-- Needs `Product Type` in the backup to query ipsw.me (for example `iPhone14,2`).
-- Windows GUI only.
-
----
-
-## Build the exe
-
-```powershell
-.\build.ps1
-```
-
-Recommended slimmer pack (avoids pulling unused scientific stacks into a 200+ MB exe):
-
-```powershell
-python -m pip install -r requirements.txt
-python -m PyInstaller --noconfirm --clean --onefile --windowed --name AisBackupEditor --collect-data customtkinter --exclude-module numpy --exclude-module matplotlib --exclude-module pandas app.py
-```
-
-Output: `dist\AisBackupEditor.exe` (about 18 MB with the slim flags).
-
----
-
-## Tests
-
-```powershell
-python -m unittest test_patcher.py
-```
-
-Covers version compare, XML + binary plist patch, verify-does-not-write, save + bak restore, and preview hit locations.
-
----
-
-## Project layout
-
-| File | Role |
+| 键盘操作 | 功能 |
 | --- | --- |
-| `app.py` | CustomTkinter window and workflow |
-| `ui.py` | Theme, cards, buttons |
-| `patcher.py` | Inspect, verify, save, bak / restore |
-| `preview.py` | Pretty XML + field jump list |
-| `versions.py` | ipsw.me client and version compare |
-| `test_patcher.py` | Unit tests |
-| `build.ps1` | One-file exe pack |
-| `requirements.txt` | `customtkinter`, `pyinstaller` |
+| Ctrl+N / Ctrl+O / Ctrl+W | 新建、打开、关闭标签页 |
+| Ctrl+Shift+O / Ctrl+P | 选择文件夹、快速查找同目录的文件 |
+| F5 / Ctrl+Alt+2 | 刷新、显示或隐藏文件列表 |
+| Ctrl+S / Ctrl+Shift+S / Ctrl+Alt+S | 保存、另存为、保存所有已修改文档 |
+| Ctrl+F / Ctrl+H | 查找、替换，支持全词、大小写和正则表达式 |
+| F3 / Shift+F3 / Esc | 下一个、上一个、收起查找面板 |
+| Ctrl+G / Ctrl+Shift+F / F7 | 跳到行、格式化、校验 |
+| Ctrl+D / Ctrl+Shift+L | 复制当前行到下一行、删除当前行 |
+| Tab / Shift+Tab | 增加或减少缩进 |
+| Alt+0 / Alt+Shift+0 | 折叠、展开所有字典与数组 |
+| Ctrl+滚轮 / Ctrl+0 | 缩放、恢复默认字号 |
+| Alt+Z / Ctrl+Alt+D / Ctrl+Alt+1 | 自动换行、深色模式、显示或隐藏结构树 |
+| 结构树获得焦点后 F2 / Insert / Delete | 编辑、添加、删除 |
 
----
+## 文件与数据
 
-## License
+- 标准字典、数组、字符串、整数、实数、布尔值、UTC 日期及 Base64 数据均可编辑。XML 可读取 UTF-8 和 UTF-16，写出为无 BOM 的 UTF-8。保存时保留文档采用的 CRLF 或 LF 风格。
+- 二进制 plist 以 XML 展示，直接保存仍为二进制。二进制重新编码后文件字节可能变化，XML 注释和排版无法存入二进制。含 UID、null、非整秒日期或其他不能无损显示的值时，会拒绝打开并提示原因。
+- 损坏的 XML 可以打开修复。校验失败时不会写入。保存前检查同一文件是否被其他程序修改，写入使用同目录临时文件和原子替换。程序不会自动备份旧版本，重要文件建议先另存副本。
+- 超过 12,000 个节点或 150 层嵌套的文档只显示代码，仍可编辑。大文件打开前可能出现确认提示。
+- 窗口偏好和最近打开的路径保存在 %APPDATA%\PlistStudio\options.ini。可在「文件 → 最近打开」清空记录。不会自动注册文件关联。
 
-Apache License 2.0. See [LICENSE](LICENSE).
+## 从源码运行和构建
 
-## Disclaimer
+使用 Python 3.12 x64，在项目根目录打开 PowerShell，依次执行以下命令。
 
-Use at your own risk. Always keep an untouched copy of the backup. A successful metadata patch does not mean 爱思 or iTunes will restore every item.
+~~~powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe main.py
+~~~
+
+下面的命令会运行测试、生成图标和 Windows 版本资源，并打包到 dist\PlistStudio.exe。
+
+~~~powershell
+.\.venv\Scripts\python.exe build.py
+~~~
+
+也可单独执行测试。
+
+~~~powershell
+.\.venv\Scripts\python.exe -m unittest discover -v
+~~~
+
+## 项目文件
+
+- main.py 负责窗口、菜单、标签页和保存流程。
+- folder.py 负责同目录文件列表、筛选、多选与自动刷新。
+- editor.py 实现高亮、行号、缩进、折叠。
+- structure.py 实现结构树和对文档指定片段的修改。
+- plist_codec.py 处理编解码、校验、格式化和原子保存。
+- findbar.py 实现查找与替换。
+- theme.py、art.py 提供主题和图标。
+
+## 许可证
+
+项目沿用 [Apache License 2.0](LICENSE)。本项目使用 Python、Qt for Python（PySide6 Essentials 和 Shiboken6 6.10.3）、Qt 6.10.3 和 PyInstaller。第三方许可文本收录于 [licenses](licenses) 目录。可替换依赖后从源码重新构建。相关源码入口为 [Qt](https://code.qt.io/cgit/qt/)、[Qt for Python](https://code.qt.io/cgit/pyside/pyside-setup.git/)、[Python](https://www.python.org/downloads/source/) 和 [PyInstaller](https://pyinstaller.org/)。
